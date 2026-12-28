@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart ETA Delivery Assistant</title>
+<meta name="claude:search" content="Prototipe interaktif aplikasi delivery order Smart ETA untuk mahasiswa kos. Berisi aplikasi pelanggan (dashboard ETA, notifikasi, kurir dekat, keterlambatan, mode fokus kuliah) dan aplikasi driver yang saling tersinkron. Mirip pelacakan pesanan GoFood atau GrabFood.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0b1530}*{box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;display:flex;justify-content:center;color:#0b1530}
+button{font-family:inherit}
+.app{position:relative;width:100%;max-width:430px;height:100dvh;display:flex;flex-direction:column;background:#f8fafc;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.5)}
+.hd{background:linear-gradient(135deg,#0b1530 0%,#12286b 45%,#2457d6 100%);color:#fff;padding:env(safe-area-inset-top,0px) 0 22px}
+.hr{display:flex;align-items:center;gap:12px;padding:16px 18px 0}.lg{width:42px;height:42px;border-radius:12px;background:#1e40af;border:1.5px solid rgba(255,255,255,.4);display:grid;place-items:center;color:#fff;flex:none}
+.hr h1{margin:0;font-size:20px;font-weight:800}.hr small{font-size:12px;color:#c9d8f5;font-weight:500}
+.av{margin-left:auto;width:40px;height:40px;border-radius:50%;background:#fff;color:#2457d6;font-weight:800;display:grid;place-items:center;border:0;font-size:16px;cursor:pointer}
+.bd{flex:1;overflow:auto;background:#f8fafc;border-radius:26px 26px 0 0;margin-top:-18px;padding:16px 14px 18px;position:relative}
+.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h2{font-size:21px;font-weight:800;margin:4px 2px 12px}h3{font-size:17px;margin:0 0 10px;font-weight:800}
+.cd{background:#fff;border:1px solid #e6ebf3;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(18,40,107,.06)}
+.sm{color:#5b6b8c;font-size:13px;line-height:1.5;margin:0 0 12px}
+.chs{display:flex;gap:6px;overflow:auto;margin-bottom:12px}.ch{border:1px solid #d5e0f2;background:#fff;border-radius:20px;padding:9px 13px;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer;color:#0b1530}
+.ch.on{background:linear-gradient(135deg,#12286b,#2457d6);color:#fff;border-color:transparent}
+.eta{border-radius:22px;padding:18px;color:#fff;background:linear-gradient(135deg,#12286b 0%,#2457d6 65%,#2fa3dc 100%);margin-bottom:12px}
+.eta .r{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600}.eta p{margin:10px 0 0;font-size:14px;color:#e8f0fc}
+.pl{background:rgba(11,21,48,.8);border-radius:14px;padding:7px 11px;display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:12px}
+.big{font-size:44px;font-weight:800;letter-spacing:-1px;margin:8px 0 10px}
+.st{display:flex;align-items:center;gap:12px;padding:7px 0;font-size:15px}.st.cur{font-weight:800;color:#1e40af}.st.pd{color:#5b6b8c}
+.dt{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;border:1.5px solid #e1e7f0;background:#f4f7fb}
+.dt.ok{background:#e6f8ee;border:0;color:#15803d}.dt.cur{border:2px solid #2457d6;background:#fff}.dt.cur:after{content:"";width:8px;height:8px;border-radius:50%;background:#2457d6}
+.mp{border-radius:14px;overflow:hidden}
+.bt{width:100%;border:0;border-radius:16px;padding:15px;font-weight:800;font-size:15px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#12286b 0%,#2457d6 70%,#2fa3dc 100%)}
+.bt:disabled{opacity:.5;cursor:not-allowed}.bt.or{background:linear-gradient(135deg,#f77f1e,#ffc93c);color:#0b1530}
+.ct{text-align:center}.ct p{color:#5b6b8c;font-size:14px;line-height:1.5;margin:0 0 16px}.ct h3{font-size:20px}
+.ib{width:56px;height:56px;border-radius:16px;background:#e8f0fc;color:#2457d6;display:grid;place-items:center;margin:6px auto 12px;flex:none}.ib.wn{background:#fff2e2;color:#b45309}.ib.gr{background:#e6f8ee;color:#15803d}
+.hi{display:flex;gap:12px;padding:12px 0;border-top:1px solid #e6ebf3}.hi:first-of-type{border:0;padding-top:0}
+.tm{background:#e8f0fc;color:#1e40af;font-weight:800;font-size:12px;padding:5px 8px;border-radius:8px;height:fit-content}.hi b{font-size:14px}.hi small{display:block;color:#5b6b8c;font-size:12.5px}
+.pr{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #e6ebf3}.pr:first-of-type{border:0}.pr div{flex:1}.pr b{font-size:14.5px;display:block}.pr small{color:#5b6b8c;font-size:12.5px}
+.tg{width:48px;height:28px;border-radius:14px;background:#5b6b8c;position:relative;border:0;cursor:pointer;flex:none;transition:.2s}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.tg.on{background:#2563eb}.tg.on:after{left:23px}
+.pill2{background:#eaf1fd;color:#1e40af;font-weight:700;font-size:13px;border-radius:10px;padding:9px 12px}
+.nv{display:flex;background:#fff;border-top:1px solid #e6ebf3;padding:8px 4px calc(14px + env(safe-area-inset-bottom,0px))}
+.nv button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:600;font-size:10.5px;color:#5b6b8c;cursor:pointer}
+.nv i{width:48px;height:30px;border-radius:15px;display:grid;place-items:center}.nv .on{color:#1e40af;font-weight:700}.nv .on i{background:#e8f0fc}
+.ts{position:absolute;left:12px;right:12px;top:-120px;background:rgba(11,21,48,.96);color:#fff;border-radius:16px;padding:12px 14px;z-index:9;transition:top .35s;font-size:13px;line-height:1.4}.ts.sh{top:calc(env(safe-area-inset-top,0px) + 12px)}
+.sht{position:absolute;inset:0;pointer-events:none;z-index:20}.sht.on{pointer-events:auto}.ov{position:absolute;inset:0;background:rgba(11,21,48,.5)}
+.sp{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:up .25s}@keyframes up{from{transform:translateY(100%)}}
+.bt.ol{background:#fff;color:#12286b;border:1.5px solid #d5e0f2}.ts b{display:block;font-size:14px}
+.tag{display:inline-block;background:#fff2e2;color:#b45309;font-weight:800;font-size:11px;padding:4px 9px;border-radius:10px}
+.rt{display:flex;gap:10px;padding:8px 0;font-size:14px;color:#0b1530}.rt small{color:#5b6b8c;display:block;font-size:12px}.rt .i{color:#2457d6;flex:none;margin-top:2px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}.stat div{background:#f1f5fc;border-radius:14px;padding:12px}.stat b{font-size:20px;display:block}.stat small{color:#5b6b8c}
+</style></head>
+<body><div class="app" id="app"></div>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
+<script>
+let S,SP=6,RL='c';
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),f=m=>pad(Math.floor(m/60))+'.'+pad(m%60);
+const IC={clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',nav:'<path d="M3 11l19-9-9 19-2-8-8-2z"/>',alert:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',focus:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',check:'<path d="M20 6L9 17l-5-5"/>',pin:'<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',wal:'<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>'};
+const ic=(n,s=20)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24">${IC[n]}</svg>`;
+const init=()=>({os:'form',o:{},hist:[],code:'',stage:0,t:0,p:0,rem:720,delay:null,add:0,near:false,focus:false,cls:false,held:0,rs:0,done:0,tab:'home',dtab:'task',pr:{sil:1,imp:1,near:1,norm:1},
+n:[]});
+const now=()=>{const d=new Date;return d.getHours()*60+d.getMinutes()};
+const rng=()=>{if(S.stage===4)return 'Sudah sampai';if(S.stage!==3||!S.d||!S.o.g)return 'Menunggu';const t=new Date(S.d.w+(Math.ceil(meter(S.d,S.o.g)*1.3/25000*60)+S.add)*60000);return 'Sekitar '+f(t.getHours()*60+t.getMinutes())};
+const jam=()=>new Date().toLocaleTimeString('id-ID');
+const tgl=()=>new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})+', <span class="jam">'+jam()+'</span>';
+const cd=()=>S.stage<3?'--:--':pad(Math.floor(S.rem/60))+':'+pad(S.rem%60);
+const meter=(x,y)=>{const r=Math.PI/180,a=Math.sin((y.a-x.a)*r/2)**2+Math.cos(x.a*r)*Math.cos(y.a*r)*Math.sin((y.o-x.o)*r/2)**2;return Math.round(12742000*Math.asin(Math.sqrt(a)))};
+const dist=()=>S.d&&S.o.g?meter(S.d,S.o.g).toLocaleString('id-ID')+' m':'(belum diketahui)';
+const mode=()=>S.delay?'late':S.near?'near':S.add?'eta':'normal';
+const ST=['Menuju toko','Antre di toko','Pesanan diambil','Menuju lokasimu','Sampai'];
+const R=[['Lalu lintas padat',10],['Antrean kantin panjang',15],['Hujan deras',12],['Kendala kendaraan',20]];
+const P=[['sil','Senyapkan saat kuliah','Notifikasi masuk ke riwayat tanpa mengganggu.'],['imp','Hanya perubahan ETA penting','Perubahan kecil (di bawah 15 menit) ditahan saat kuliah.'],['near','Beri tahu saat kurir dekat','Tetap tampil saat kuliah ketika kurir hampir tiba.'],['norm','Normal kembali setelah kuliah','Notifikasi tampil lagi begitu kuliah selesai.']];
+const MAP=`<div class="mp"><svg viewBox="0 0 300 170" width="100%" style="display:block"><rect width="300" height="170" fill="#d9e4f3"/><g fill="#c7d7ee"><rect x="14" y="10" width="44" height="20" rx="3"/><rect x="92" y="12" width="70" height="18" rx="3"/><rect x="210" y="14" width="60" height="16" rx="3"/><rect x="18" y="62" width="40" height="42" rx="3"/><rect x="100" y="60" width="60" height="44" rx="3"/><rect x="214" y="58" width="68" height="46" rx="3"/><rect x="40" y="136" width="90" height="20" rx="3"/><rect x="214" y="138" width="50" height="18" rx="3"/></g><path d="M0 40H300M0 120H300M75 0V170M195 0V170" stroke="#fff" stroke-width="9"/><path class="rt" d="M40 40H195V120H255" fill="none" stroke="#2457d6" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/><circle cx="255" cy="120" r="9" fill="#f77f1e" stroke="#fff" stroke-width="3"/><circle cx="255" cy="120" r="3" fill="#fff"/><g class="mk"><circle r="13" fill="#2457d6" stroke="#fff" stroke-width="3"/><polygon transform="translate(-7 -6.5) scale(.6)" points="3 11 22 2 13 21 11 13 3 11" fill="#fff"/></g></svg></div>`;
+const HD=(sub,av)=>`<div class="hd"><div class="hr"><div class="lg">${ic('clock',22)}</div><div><h1>Smart ETA</h1><small>${sub}</small></div><button class="av" aria-label="Menu" onclick="menu()">${av}</button></div></div>`;
+const nav=(L,cur,fn)=>L.map(([k,l,i])=>`<button class="${cur===k?'on':''}" onclick="${fn}('${k}')"><i>${ic(i)}</i>${l}</button>`).join('');
+const hi=n=>`<div class="hi"><span class="tm">${n.t}</span><div><b>${n.a}</b><small>${n.b}</small>${n.m?'<small style="color:#b45309;font-weight:700">Disenyapkan saat kuliah</small>':''}</div></div>`;
+const STM=[['Menuju toko','Driver sedang berangkat ke toko.'],['Antre di toko','Pesananmu sedang diantrekan.'],['Pesanan diambil','Driver sudah membawa pesananmu.'],null,['Driver sudah sampai','Berikan kode ke driver setelah pesanan diterima.']];
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const V=i=>$('#'+i).value.trim();
+const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+const inp=(i,p,t='text')=>`<input id="${i}" type="${t}" placeholder="${p}" aria-label="${p}" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #c7d7ee;border-radius:10px;font:inherit">`;
+const btn=(l,fn,ol)=>`<button class="bt ${ol?'ol':''}" style="margin-top:8px" onclick="${fn}">${l}</button>`;
+const card=(t,x)=>`<div class="cd"><h3>${t}</h3>${x}</div>`;
+const gm=g=>`https://www.google.com/maps/search/?api=1&query=${+g.a},${+g.o}`;
+const det=()=>`<p>Beli di: ${esc(S.o.toko)}<br><b>${esc(S.o.menu)}</b><br>Antar ke: ${esc(S.o.addr)}</p>${S.o.g?`<a href="${gm(S.o.g)}" target="_blank" rel="noopener">Buka titik antar di Google Maps</a>`:''}`;
+let PIN=null;
+function loc(){navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{PIN={a:p.coords.latitude,o:p.coords.longitude};$('#ls').textContent='Lokasi tersimpan'},()=>$('#ls').textContent='Lokasi gagal, tulis alamat lengkap'):$('#ls').textContent='HP tidak mendukung lokasi'}
+function order(){const toko=V('toko'),menu=V('menu'),addr=V('addr');if(!toko||!menu||!addr)return toast('Belum lengkap','Isi toko, pesanan, dan alamat.');S.o={toko,menu,addr,g:PIN};S.os='wait';S.n=[];push('Pesanan dikirim','Menunggu persetujuan driver.','st');render()}
+function accept(){const a=+V('hrg'),b=+V('ong');if(!(a>0&&b>=0))return toast('Harga belum diisi','Isi harga makanan dan ongkir.');S.o.total=a+b;S.os='price';push('Driver menerima',`Total ${rp(a+b)}. Mohon setujui.`,'st');render()}
+function reject(){S.os='rejected';push('Pesanan ditolak','Driver belum bisa mengambil pesanan.','st');render()}
+function agree(){S.os='run';S.stage=0;S.code=String(Math.floor(1000+Math.random()*9000));push('Total disetujui','Driver menuju toko.','st');render()}
+function finish(){if(V('kode')!==S.code)return toast('Kode salah','Minta kode 4 digit ke customer.');S.os='done';S.done++;S.hist.unshift({m:S.o.menu,t:S.o.total});GP(0);push('Pesanan selesai','Terima kasih.','st');render()}
+let W=null,gpsOff=false,WL=null,sent=0,ME=null,MP=null,MK={},shown='';
+const wake=()=>{navigator.wakeLock&&navigator.wakeLock.request('screen').then(x=>WL=x).catch(()=>{})};
+function GP(on){if(W!==null){navigator.geolocation.clearWatch(W);W=null}if(!on){S.d=null;if(WL){WL.release();WL=null}return}if(!navigator.geolocation)return;sent=0;wake();W=navigator.geolocation.watchPosition(p=>{if(Date.now()-sent<4000)return;sent=Date.now();S.d={a:p.coords.latitude,o:p.coords.longitude,w:sent};if(S.stage===3&&S.o.g&&!S.near&&meter(S.d,S.o.g)<200)nearEvt();else render()},()=>toast('GPS gagal','Izinkan akses lokasi.'),{enableHighAccuracy:true})}
+function kirim(){navigator.geolocation.getCurrentPosition(p=>{S.o={...S.o,g:{a:p.coords.latitude,o:p.coords.longitude}};render()},()=>toast('Lokasi gagal','Izinkan akses lokasi.'))}
+const minta=()=>S.o.g?'':card('Lokasimu belum dikirim',btn('Kirim lokasi saya','kirim()'));
+function mark(k,g,t){if(!g){if(MK[k]){MK[k].setMap(null);delete MK[k]}return}const q={lat:g.a,lng:g.o};if(MK[k])MK[k].setPosition(q);else MK[k]=new google.maps.Marker({map:MP,position:q,title:t,label:{text:t,fontWeight:'700'}})}
+function peta(){const slot=document.querySelector('#ms');if(!slot||typeof google==='undefined'||!google.maps||!google.maps.Map)return;if(!ME){ME=document.createElement('div');ME.style.cssText='height:240px;border-radius:12px;overflow:hidden'}slot.appendChild(ME);if(!MP)MP=new google.maps.Map(ME,{center:{lat:-6.9,lng:112.05},zoom:13,streetViewControl:false,mapTypeControl:false});mark('d',S.d,'Driver');mark('c',S.o.g,'Tujuan');const k=Object.keys(MK).join(),m=Object.values(MK);if(k!==shown){shown=k;if(m.length>1){const b=new google.maps.LatLngBounds();m.forEach(x=>b.extend(x.getPosition()));MP.fitBounds(b,40)}else if(m.length){MP.setCenter(m[0].getPosition());MP.setZoom(16)}}else if(MK.d&&MP.getBounds()&&!MP.getBounds().contains(MK.d.getPosition()))MP.panTo(MK.d.getPosition())}
+function petaSiap(){peta()}
+function gm_authFailure(){toast('Google Maps gagal','API key ditolak atau kuota habis.')}
+function tick(){const j=document.querySelector('.jam'),a=document.querySelector('.ago');if(j)j.textContent=jam();if(a&&S.d)a.textContent=Math.max(0,Math.round((Date.now()-S.d.w)/1000))+' detik lalu'}
+const dpos=()=>`<div id="ms"></div>${S.d?`<p><small>Posisi driver diperbarui <span class="ago">baru saja</span></small><br><a href="${gm(S.d)}" target="_blank" rel="noopener">Buka di Google Maps</a></p>`:'<p class="sm">Menunggu GPS driver.</p>'}`;
+function hm(){const s=S.os;
+if(!ready)return '<h2>Memuat pesanan…</h2>';
+if(missing)return card('Link tidak berlaku','<p>Minta link baru ke driver.</p>');
+if(s==='done'||s==='rejected')return card(s==='done'?'Pesanan selesai':'Pesanan dibatalkan','<p>Link ini sudah tidak dipakai.</p>');
+if(s==='form')return `<h2>Pesan antar</h2>${card('Pesanan baru',inp('toko','Beli di mana (nama toko/warung)')+inp('menu','Pesanan dan jumlah')+inp('addr','Alamat dan patokan')+btn('Bagikan lokasi saya','loc()',1)+'<p class="sm" id="ls"></p>'+btn('Pesan','order()'))}`;
+if(s==='wait')return `<h2>Menunggu driver</h2>${card('Pesananmu',det())}`;
+if(s==='price')return `<h2>Konfirmasi total</h2>${minta()}${card(rp(S.o.total),det()+btn('Setuju, lanjutkan','agree()')+btn('Batalkan','reject()',1))}`;
+const m=STM[S.stage]||[S.delay?'Pesanan terlambat':'Driver menuju lokasimu',S.delay?'Penyebab: '+S.delay.r:S.near?'Driver sudah dekat.':'Pesanan dalam perjalanan.'];
+return `<h2>Status pesanan</h2><div class="eta"><div class="r"><span>Perkiraan tiba</span></div><div class="big">${rng()}</div><span class="pl">${m[0]}</span><p>${m[1]}</p></div>${card('Kode terima',`<p>Berikan <b>${S.code}</b> ke driver saat pesanan sudah kamu terima.</p>`)}<div class="cd"><h3>Progres</h3>${ST.map((x,i)=>{const ok=i<S.stage||S.stage===4,cu=i===S.stage&&!ok;return `<div class="st ${cu?'cur':ok?'':'pd'}"><span class="dt ${ok?'ok':cu?'cur':''}">${ok?ic('check',14):''}</span>${x}</div>`}).join('')}</div>${minta()}${card('Peta',dpos())}`}
+const eu=()=>{const c=S.add>0;return `<h2>ETA Update</h2><div class="cd ct"><div class="ib ${c?'wn':''}">${ic('bell',26)}</div><h3>${c?'ETA Berubah':'Belum Ada Perubahan ETA'}</h3><p>${c?`Estimasi tiba kini ${rng()} (+${S.add} menit dari jadwal awal 14.10–14.20).`:`Estimasi kedatangan masih ${rng()}. Anda akan diberi tahu jika ada perubahan.`}</p></div><div class="cd"><h3>Riwayat notifikasi</h3>${S.n.map(hi).join('')||'<p class="sm">Belum ada notifikasi.</p>'}</div>`};
+const kd=()=>`<h2>Kurir Dekat</h2><div class="cd ct"><div class="ib ${S.near?'gr':''}">${ic('nav',26)}</div><h3>${S.near?'Kurir Sudah Dekat!':'Kurir Belum Dekat'}</h3><p>${S.near?`Kurir berjarak <b class="ds">${dist()}</b> dari lokasi Anda. Siap-siap menerima pesanan.`:'Kami akan memberi tahu Anda saat kurir sudah dekat.'}</p></div>`;
+const kl=()=>{const d=S.delay;return `<h2>Keterlambatan</h2><div class="cd ct"><div class="ib wn">${ic('alert',26)}</div><h3>${d?'Pesanan Terlambat':'Tidak Ada Keterlambatan'}</h3><p>${d?`Estimasi tiba baru ${rng()}.`:`Pesanan berjalan sesuai jadwal dengan estimasi tiba ${rng()}.`}</p>${d?`<div class="stat"><div><small>Penyebab</small><b style="font-size:14px">${d.r}</b></div><div><small>Nomor antrean</small><b>#${d.q}</b></div></div><br>`:''}</div>`};
+const fk=()=>`<div class="cd"><div style="display:flex;align-items:center;gap:10px"><span class="ib" style="margin:0;width:44px;height:44px">${ic('moon',22)}</span><h3 style="flex:1;margin:0">Mode Fokus Mahasiswa</h3><button class="tg ${S.focus?'on':''}" aria-label="Mode Fokus" onclick="S.focus=!S.focus;render()"></button></div><p class="sm" style="margin-top:10px">Atur notifikasi agar tidak mengganggu perkuliahan.</p><div class="pill2">${S.focus?'Aktif - notifikasi mengikuti jadwal kuliah':'Nonaktif - notifikasi normal'}</div></div>
+<div class="cd"><h3>Preferensi notifikasi</h3>${P.map(([k,a,b])=>`<div class="pr"><div><b>${a}</b><small>${b}</small></div><button class="tg ${S.pr[k]?'on':''}" aria-label="${a}" onclick="S.pr.${k}^=1;render()"></button></div>`).join('')}</div>
+<div class="cd"><h3>Status kuliah</h3><div class="chs"><button class="ch ${S.cls?'on':''}" onclick="setCls(1)">Sedang kuliah</button><button class="ch ${S.cls?'':'on'}" onclick="setCls(0)">Tidak kuliah</button></div></div>`;
+const dT=()=>{const s=S.os,H=card(`Riwayat (${S.done} selesai)`,S.hist.map(x=>`<p>${esc(x.m)}: ${rp(x.t)}</p>`).join('')||'<p class="sm">Belum ada.</p>');
+if(!auth)return card('Masuk driver',inp('pn','PIN','password')+btn('Masuk','login()'));
+if(!oid)return card('Belum ada pesanan',btn('Buat link pesanan','baru()'))+H;
+if(!ready)return '<h2>Memuat…</h2>';
+let x;
+if(s==='wait')x=card('Order masuk',det()+inp('hrg','Harga barang','number')+inp('ong','Ongkir','number')+btn('Terima pesanan','accept()')+btn('Tolak','reject()',1));
+else if(s==='price')x=card('Menunggu customer',`<p>Total ${rp(S.o.total)}. Jangan beli dulu sebelum disetujui.</p>`);
+else if(s==='form')x=card('Kirim link ke customer',`<p style="word-break:break-all">${link()}</p><a class="bt" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Isi pesananmu di sini: '+link())}">Kirim lewat WA</a>`+btn('Buat link baru','baru()',1));
+else if(s!=='run')x=card(s==='done'?'Pesanan selesai':'Pesanan ditolak',btn('Buat link pesanan baru','baru()'));
+else x=card(ST[S.stage],det()+(S.delay?`<p>Kendala: ${S.delay.r}</p>`:''))+card('GPS',dpos()+btn(W===null?'Bagikan posisi saya':'Hentikan berbagi',W===null?'gpsOff=false;GP(1);render()':'gpsOff=true;GP(0);render()',1))+(S.stage<4?btn(['Sudah di toko, antre','Pesanan sudah diambil','Berangkat ke customer','Saya sudah sampai'][S.stage],'adv()')+(S.delay?btn('Kendala selesai','normal()',1):btn('Lapor kendala','rep()',1)):card('Verifikasi',inp('kode','Kode 4 digit dari customer','number')+btn('Selesaikan pesanan','finish()')));
+return `<h2>Tugas driver</h2>${x}${H}`};
+function suppressed(k,d){if(!S.focus||!S.cls||!S.pr.sil)return false;if(k==='near'&&S.pr.near)return false;if(k==='eta'&&S.pr.imp&&d>=15)return false;return true}
+function push(a,b,k,d){const m=suppressed(k,d||0);S.n.unshift({t:f(now()),a,b,m});if(m)S.held++;else if(RL==='c')toast(a,b)}
+function toast(a,b){const e=$('#ts');e.innerHTML=`<b>${a}</b>${b}`;e.classList.add('sh');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('sh'),4200)}
+function A(m){S.add+=m;S.rem+=m*60}
+function simEta(m=8){A(m);push('ETA berubah',`Estimasi baru ${rng()} (+${m} menit).`,'eta',m);render()}
+function nearEvt(){if(S.near)return;S.near=true;push('Kurir sudah dekat',`Kurir berjarak ±${dist()}. Siap-siap ya!`,'near');render()}
+function simNear(){S.near=false;S.stage=3;S.p=Math.max(S.p,.8);S.rem=Math.min(S.rem,150);nearEvt()}
+function simLate(r='Lalu lintas padat',m=10){S.delay={r,q:3+Math.floor(Math.random()*7)};A(m);push('Pesanan terlambat',`${r}. Estimasi baru ${rng()}.`,'eta',m);render()}
+function normal(){S.rem=Math.max(0,S.rem-S.add*60);S.add=0;S.delay=null;push('Kendala selesai','Estimasi kembali normal.','st');render()}
+function adv(){S.stage++;if(S.stage===3){S.p=0;S.near=false;S.rem=720+S.add*60}if(S.stage===4)S.p=1;push(ST[S.stage],STM[S.stage]?STM[S.stage][1]:'Driver berangkat menuju lokasimu.','st');render()}
+const go=t=>{S.tab=t;render();$('#bd').scrollTop=0};
+function sheet(h){const e=$('#sh');e.innerHTML=h?`<div class="ov" onclick="sheet()"></div><div class="sp">${h}</div>`:'';e.className=h?'sht on':'sht'}
+const gap='<div style="height:10px"></div>';
+const menu=()=>{if(RL==='d'&&auth)sheet('<h3>Driver</h3>'+btn('Keluar','logout()',1))};
+const rep=()=>sheet(`<h3>Lapor Kendala</h3>${R.map(r=>`<button class="bt ol" style="margin-bottom:10px" onclick="simLate('${r[0]}',${r[1]});sheet()">${r[0]} (+${r[1]} mnt)</button>`).join('')}`);
+firebase.initializeApp({apiKey:"AIzaSyAEE_g181rWBVYhnbzm5_8G6daEaFMs33c",authDomain:"smartetadelivery.firebaseapp.com",projectId:"smartetadelivery",appId:"1:1003716250828:web:bb263e27d37b78d6dd4669",databaseURL:"https://smartetadelivery-default-rtdb.asia-southeast1.firebasedatabase.app"});
+const K=['os','o','code','stage','p','rem','delay','add','near','d','n'];
+const base=()=>{const x=init();return Object.fromEntries(K.map(k=>[k,x[k]??null]))};
+const clean=v=>JSON.parse(JSON.stringify(v),(k,x)=>typeof x==='string'?x.replace(/[<>]/g,''):x);
+let ref=null,ready=false,missing=false,auth=false,oid=null,last={};
+const link=()=>location.origin+location.pathname+'?order='+oid;
+const fail=()=>toast('Gagal tersambung','Cek internet dan Rules Firebase.');
+function keep(){try{const{hist,done,focus,cls,pr}=S;localStorage.setItem('loc',JSON.stringify({hist,done,focus,cls,pr}))}catch(e){}}
+function sync(){keep();if(!ref||!ready||missing)return;const u={};for(const k of K){const j=JSON.stringify(S[k]??null);if(j!==last[k]){last[k]=j;u[k]=JSON.parse(j)}}if(Object.keys(u).length)ref.update(u).catch(fail)}
+function listen(){if(ref)ref.off();ready=false;missing=false;last={};Object.assign(S,base());ref=firebase.database().ref('orders/'+oid);
+ref.on('value',s=>{const r=s.val(),first=!ready,old=JSON.stringify(S.n[0]);const v={...base(),...clean(r||{})};v.o=v.o||{};v.n=v.n||[];
+const same=K.every(k=>JSON.stringify(v[k]??null)===last[k]);ready=true;missing=!r;if(same&&!first)return;
+for(const k of K){S[k]=v[k];last[k]=JSON.stringify(v[k]??null)}
+const n=S.n[0];if(!first&&RL==='c'&&n&&!n.m&&JSON.stringify(n)!==old)toast(n.a,n.b);render(1)},fail)}
+function baru(){GP(0);oid=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('oid',oid);firebase.database().ref('orders/'+oid).set(clean(base())).catch(fail);listen();render(1)}
+function login(){if(V('pn')!=='1234')return toast('PIN salah','Coba lagi.');auth=true;sessionStorage.setItem('auth','1');if(oid)listen();render(1)}
+function logout(){GP(0);if(ref)ref.off();ref=null;auth=false;sessionStorage.removeItem('auth');sheet();render(1)}
+function render(remote){if(!remote)sync();
+const b=$('#bd'),y=b.scrollTop,c=RL==='c';
+$('#hd').innerHTML=HD(c?tgl():'Driver · '+tgl(),c?'M':'D');
+b.innerHTML=c?({home:hm,eu,kd,kl,fk})[S.tab]():dT();
+const n=$('#nv');n.style.display=c?'':'none';n.innerHTML=c?nav([['home','Home','home'],['eu','ETA Update','bell'],['kd','Kurir Dekat','nav'],['kl','Keterlambatan','alert'],['fk','Fokus','focus']],S.tab,'go'):'';
+live();peta();b.scrollTop=y;if(RL==='d'&&auth&&ready&&S.os==='run'&&W===null&&!gpsOff)GP(1)}
+function live(){document.querySelectorAll('.cdn').forEach(e=>e.textContent=cd());document.querySelectorAll('.ds').forEach(e=>e.textContent=dist());
+document.querySelectorAll('.mp').forEach(m=>{const p=m.querySelector('.rt'),pt=p.getPointAtLength(p.getTotalLength()*Math.min(1,S.p));m.querySelector('.mk').setAttribute('transform',`translate(${pt.x} ${pt.y})`)})}
+S=init();try{Object.assign(S,JSON.parse(localStorage.getItem('loc'))||{})}catch(e){}
+const q=new URLSearchParams(location.search).get('order');
+RL=q?'c':'d';oid=q?q.replace(/[^a-f0-9]/g,''):localStorage.getItem('oid');auth=!q&&sessionStorage.getItem('auth')==='1';
+$('#app').innerHTML='<div class="ts" id="ts"></div><div id="hd"></div><div class="bd" id="bd"></div><nav class="nv" id="nv"></nav><div class="sht" id="sh"></div>';
+if(q||auth&&oid)listen();
+render(1);
+setInterval(tick,1000);
+document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W!==null)wake()});
+</script>
+<script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCJDIEqlZ13p1JuVxCNNt_Y6V3gewlU0Lw&loading=async&callback=petaSiap&language=id"></script></body></html>
